@@ -1,8 +1,17 @@
-# Clinic Appointments API
+<p align="center">
+  <img src="docs/banner.svg" alt="Clinic Appointments — bookings, schedules and staff roles in one API" width="100%">
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/.NET-10-512BD4" alt=".NET 10">
+  <img src="https://img.shields.io/badge/ASP.NET%20Core-Web%20API-0B1A33" alt="ASP.NET Core Web API">
+  <img src="https://img.shields.io/badge/EF%20Core-SQLite-2E9E8F" alt="EF Core with SQLite">
+  <img src="https://img.shields.io/badge/auth-JWT%20%2B%20roles-4A7FD0" alt="JWT and roles">
+</p>
 
 A REST API for a small clinic: staff sign in with their role, the front office books and updates appointments, doctors see the schedule, and an administrator manages staff accounts.
 
-Built with **ASP.NET Core Web API (.NET 10)** during the Tuwaiq Academy ASP.NET Core Web API program, following the course project step by step.
+Built with **ASP.NET Core Web API (.NET 10)**.
 
 ---
 
@@ -121,9 +130,17 @@ The response holds the page of appointments (`data`) and the paging details (`qu
 - Authentication with ASP.NET Core Identity and JWT, and authorization by role
 - Handling file uploads safely
 
-## Credits
+## Acknowledgements
 
-Course: **ASP.NET Core Web API program, Tuwaiq Academy** (December 2026).
-Instructor's reference project: [OmarInCS/tuwaiq-asp-api-20261206](https://github.com/OmarInCS/tuwaiq-asp-api-20261206).
+Built during the ASP.NET Core Web API program at Tuwaiq Academy (December 2026), based on the
+program's [reference project](https://github.com/OmarInCS/tuwaiq-asp-api-20261206).
 
-Implemented by **Hoor Alrasheed**.
+## See also
+
+**[Raqeeb](https://github.com/HoorAlrasheed/raqeeb)** — my independent follow-up project: an AI usage
+governance API with risk-based approvals, a metered gateway, automatic suspension, an append-only
+audit trail and 72 integration tests.
+
+## Author
+
+**Hoor Yaser Alrasheed** · [GitHub](https://github.com/HoorAlrasheed) · [LinkedIn](https://www.linkedin.com/in/hoor-alrasheed-676b27331)
