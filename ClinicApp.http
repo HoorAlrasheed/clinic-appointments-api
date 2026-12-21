@@ -1,0 +1,190 @@
+@ClinicApp_HostAddress = http://localhost:5123/api
+
+# ============================================================
+#  1) Login (run these first: the other requests reuse their tokens)
+# ============================================================
+
+# @name adminLogin
+POST {{ClinicApp_HostAddress}}/accounts/login
+Accept: application/json
+Content-Type: application/json
+
+{
+    "email": "admin@clinic.com",
+    "password": "Admin@1234"
+}
+
+###
+
+@adminToken = {{adminLogin.response.body.$.token}}
+
+
+# ============================================================
+#  2) Accounts (admin only)
+# ============================================================
+
+# @name createDoctor
+POST {{ClinicApp_HostAddress}}/accounts/create
+Accept: application/json
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+    "email": "doctor@clinic.com",
+    "password": "Doctor@1234",
+    "confirmPassword": "Doctor@1234",
+    "phoneNumber": "0501112233",
+    "role": "DOCTOR",
+    "doctorId": 102
+}
+
+###
+
+# @name createFrontOffice
+POST {{ClinicApp_HostAddress}}/accounts/create
+Accept: application/json
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+    "email": "reception@clinic.com",
+    "password": "Reception@1234",
+    "confirmPassword": "Reception@1234",
+    "phoneNumber": "0504445566",
+    "role": "FRONT_OFFICE"
+}
+
+###
+
+# @name doctorLogin
+POST {{ClinicApp_HostAddress}}/accounts/login
+Accept: application/json
+Content-Type: application/json
+
+{
+    "email": "doctor@clinic.com",
+    "password": "Doctor@1234"
+}
+
+###
+
+@doctorToken = {{doctorLogin.response.body.$.token}}
+
+# @name frontOfficeLogin
+POST {{ClinicApp_HostAddress}}/accounts/login
+Accept: application/json
+Content-Type: application/json
+
+{
+    "email": "reception@clinic.com",
+    "password": "Reception@1234"
+}
+
+###
+
+@frontOfficeToken = {{frontOfficeLogin.response.body.$.token}}
+
+
+# ============================================================
+#  3) Appointments
+# ============================================================
+
+# Any signed-in user can list appointments (filters + pages are optional)
+GET {{ClinicApp_HostAddress}}/appointments/?page=1&pageSize=5
+Accept: application/json
+Authorization: Bearer {{doctorToken}}
+
+###
+
+GET {{ClinicApp_HostAddress}}/appointments/1
+Accept: application/json
+Authorization: Bearer {{doctorToken}}
+
+###
+
+# Front office (or admin) books an appointment for tomorrow
+# @name newAppointment
+POST {{ClinicApp_HostAddress}}/appointments/
+Accept: application/json
+Content-Type: application/json
+Authorization: Bearer {{frontOfficeToken}}
+
+{
+    "doctorId": 102,
+    "patientId": 1111,
+    "scheduledAt": "{{$localDatetime iso8601 1 d}}"
+}
+
+###
+
+# A doctor is not allowed to book: expect 403 Forbidden
+POST {{ClinicApp_HostAddress}}/appointments/
+Accept: application/json
+Content-Type: application/json
+Authorization: Bearer {{doctorToken}}
+
+{
+    "doctorId": 102,
+    "patientId": 1111,
+    "scheduledAt": "{{$localDatetime iso8601 1 d}}"
+}
+
+###
+
+PATCH {{ClinicApp_HostAddress}}/appointments/{{newAppointment.response.body.$.id}}
+Accept: application/json
+Content-Type: application/json
+Authorization: Bearer {{frontOfficeToken}}
+
+{
+    "status": "Completed"
+}
+
+###
+
+# No token at all: expect 401 Unauthorized
+GET {{ClinicApp_HostAddress}}/appointments/
+Accept: application/json
+
+
+# ============================================================
+#  4) Profile photo (the account owner or an admin)
+# ============================================================
+
+###
+
+# Shows the shared default photo until one is uploaded
+GET {{ClinicApp_HostAddress}}/accounts/{{createDoctor.response.body.$.id}}/photo
+Authorization: Bearer {{adminToken}}
+
+###
+
+# Upload or replace (JPEG or PNG, up to 2 MB)
+PUT {{ClinicApp_HostAddress}}/accounts/{{createDoctor.response.body.$.id}}/photo
+Authorization: Bearer {{adminToken}}
+Content-Type: multipart/form-data; boundary=clinic-profile-photo
+
+--clinic-profile-photo
+Content-Disposition: form-data; name="photo"; filename="sample.png"
+Content-Type: image/png
+
+< ./Assets/default-profile-photo.png
+--clinic-profile-photo--
+
+###
+
+DELETE {{ClinicApp_HostAddress}}/accounts/{{createDoctor.response.body.$.id}}/photo
+Authorization: Bearer {{adminToken}}
+
+
+# ============================================================
+#  5) Delete an account (admin only)
+# ============================================================
+
+###
+
+DELETE {{ClinicApp_HostAddress}}/accounts/{{createFrontOffice.response.body.$.id}}
+Accept: application/json
+Authorization: Bearer {{adminToken}}
+
+###

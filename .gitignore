@@ -1,0 +1,18 @@
+# Build output
+bin/
+obj/
+
+# Local SQLite database (recreate it with: dotnet ef database update)
+*.db
+*.db-shm
+*.db-wal
+
+# Uploaded profile photos
+App_Data/
+
+# Editor and OS files
+.vs/
+.vscode/
+*.user
+.DS_Store
+Thumbs.db
